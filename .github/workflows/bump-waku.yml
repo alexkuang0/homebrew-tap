@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   bump:
-    runs-on: macos-14
+    runs-on: macos-26
 
     steps:
       - name: Check out repository
@@ -258,4 +258,73 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Casks/yab.rb
           git commit -m "yab ${latest_version}"
+          git push origin HEAD:main
+
+      - name: Bump Paradev when a new release is available
+        env:
+          UPDATE_URL: https://github.com/ParadevAI/Paradev/releases/latest/download/latest-mac.yml
+          RELEASES_URL: https://github.com/ParadevAI/Paradev/releases/download
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' Casks/paradev.rb | head -1)"
+          workdir="$(mktemp -d)"
+          trap 'rm -rf "$workdir"' EXIT
+          curl --fail --location --retry 3 --silent --show-error \
+            "$UPDATE_URL" --output "$workdir/latest-mac.yml"
+          latest_version="$(ruby -ryaml -e 'puts YAML.load_file(ARGV[0]).fetch("version")' "$workdir/latest-mac.yml")"
+          if [[ ! "$current_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || ! "$latest_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected stable Paradev versions" >&2
+            exit 1
+          fi
+
+          if python3 - "$current_version" "$latest_version" <<'PY'
+          import re
+          import sys
+
+          current, latest = sys.argv[1:]
+          if not all(re.fullmatch(r"\d+\.\d+\.\d+", v) for v in (current, latest)):
+              raise SystemExit("Expected stable Paradev versions")
+          raise SystemExit(0 if tuple(map(int, latest.split("."))) > tuple(map(int, current.split("."))) else 1)
+          PY
+          then
+            echo "Updating Paradev from $current_version to $latest_version"
+          else
+            echo "Paradev is already current at $current_version"
+            exit 0
+          fi
+
+          for arch in arm64 x64; do
+            curl --fail --location --retry 3 --silent --show-error \
+              "${RELEASES_URL}/desktop-v${latest_version}/Paradev-${latest_version}-${arch}.dmg" \
+              --output "$workdir/$arch.dmg"
+          done
+          arm_sha="$(shasum -a 256 "$workdir/arm64.dmg" | awk '{print $1}')"
+          intel_sha="$(shasum -a 256 "$workdir/x64.dmg" | awk '{print $1}')"
+          python3 - "$latest_version" "$arm_sha" "$intel_sha" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          version, arm_sha, intel_sha = sys.argv[1:]
+          path = Path("Casks/paradev.rb")
+          contents = path.read_text()
+          for pattern, value in (
+              (r'(?m)^(  version ")[^"]+("$)', version),
+              (r'(?m)^(  sha256 arm: +")[^"]+(",$)', arm_sha),
+              (r'(?m)^( +intel: ")[^"]+("$)', intel_sha),
+          ):
+              contents, count = re.subn(pattern, rf'\g<1>{value}\g<2>', contents)
+              if count != 1:
+                  raise SystemExit("Expected exactly one matching version or checksum stanza")
+          path.write_text(contents)
+          PY
+
+          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix Casks/paradev.rb
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/paradev.rb
+          git commit -m "paradev ${latest_version}"
           git push origin HEAD:main

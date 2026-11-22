@@ -38,12 +38,22 @@ brew install --cask alexkuang0/tap/waku
 brew install --cask alexkuang0/tap/yab
 ```
 
+### paradev
+
+[Paradev](https://paradev.com/) (formerly Superset) is a workspace for running coding agents in parallel. macOS Ventura or newer (Apple Silicon and Intel).
+
+```bash
+brew install --cask alexkuang0/tap/paradev
+```
+
+The app bundle is still named `Superset.app`; macOS displays it as Paradev.
+
 ## Update / uninstall
 
 The apps self-update. `brew upgrade` is a no-op unless you pass `--greedy`.
 
 ```bash
-brew upgrade --cask --greedy ego-lite waku yab
-brew uninstall --cask ego-lite waku yab
-brew uninstall --cask --zap ego-lite waku yab
+brew upgrade --cask --greedy ego-lite waku yab paradev
+brew uninstall --cask ego-lite waku yab paradev
+brew uninstall --cask --zap ego-lite waku yab paradev
 ```
