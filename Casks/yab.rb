@@ -1,5 +1,5 @@
 cask "yab" do
-  version "0.45.2"
+  version "0.51.0"
   sha256 :no_check
 
   url "https://yetanotherbrowser.com/yab.dmg"
