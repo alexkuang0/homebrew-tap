@@ -337,9 +337,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' Casks/openmono.rb | head -1)"
+          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' Casks/font-openmono.rb | head -1)"
           if [[ ! "$current_version" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
-            echo "Could not read a version from Casks/openmono.rb" >&2
+            echo "Could not read a version from Casks/font-openmono.rb" >&2
             exit 1
           fi
 
@@ -389,7 +389,7 @@ jobs:
           import sys
 
           version, sha256 = sys.argv[1:]
-          path = Path("Casks/openmono.rb")
+          path = Path("Casks/font-openmono.rb")
           contents = path.read_text()
           for pattern, value in (
               (r'(?m)^(  version ")[^"]+("$)', version),
@@ -401,12 +401,12 @@ jobs:
           path.write_text(contents)
           PY
 
-          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix Casks/openmono.rb
+          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix Casks/font-openmono.rb
           git diff --check
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/openmono.rb
-          git commit -m "openmono ${latest_version}"
+          git add Casks/font-openmono.rb
+          git commit -m "font-openmono ${latest_version}"
           git push origin HEAD:main
 
       - name: Bump OpenMono Nerd when a new release is available
@@ -417,9 +417,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' Casks/openmono-nerd.rb | head -1)"
+          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' Casks/font-openmono-nerd.rb | head -1)"
           if [[ ! "$current_version" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
-            echo "Could not read a version from Casks/openmono-nerd.rb" >&2
+            echo "Could not read a version from Casks/font-openmono-nerd.rb" >&2
             exit 1
           fi
 
@@ -469,7 +469,7 @@ jobs:
           import sys
 
           version, sha256 = sys.argv[1:]
-          path = Path("Casks/openmono-nerd.rb")
+          path = Path("Casks/font-openmono-nerd.rb")
           contents = path.read_text()
           for pattern, value in (
               (r'(?m)^(  version ")[^"]+("$)', version),
@@ -481,12 +481,12 @@ jobs:
           path.write_text(contents)
           PY
 
-          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix Casks/openmono-nerd.rb
+          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix Casks/font-openmono-nerd.rb
           git diff --check
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/openmono-nerd.rb
-          git commit -m "openmono-nerd ${latest_version}"
+          git add Casks/font-openmono-nerd.rb
+          git commit -m "font-openmono-nerd ${latest_version}"
           git push origin HEAD:main
 
       - name: Bump OpenMono Kinky when a new release is available
@@ -497,9 +497,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' Casks/openmono-kinky.rb | head -1)"
+          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' Casks/font-openmono-kinky.rb | head -1)"
           if [[ ! "$current_version" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
-            echo "Could not read a version from Casks/openmono-kinky.rb" >&2
+            echo "Could not read a version from Casks/font-openmono-kinky.rb" >&2
             exit 1
           fi
 
@@ -549,7 +549,7 @@ jobs:
           import sys
 
           version, sha256 = sys.argv[1:]
-          path = Path("Casks/openmono-kinky.rb")
+          path = Path("Casks/font-openmono-kinky.rb")
           contents = path.read_text()
           for pattern, value in (
               (r'(?m)^(  version ")[^"]+("$)', version),
@@ -561,10 +561,10 @@ jobs:
           path.write_text(contents)
           PY
 
-          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix Casks/openmono-kinky.rb
+          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix Casks/font-openmono-kinky.rb
           git diff --check
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/openmono-kinky.rb
-          git commit -m "openmono-kinky ${latest_version}"
+          git add Casks/font-openmono-kinky.rb
+          git commit -m "font-openmono-kinky ${latest_version}"
           git push origin HEAD:main
