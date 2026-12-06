@@ -328,3 +328,243 @@ jobs:
           git add Casks/paradev.rb
           git commit -m "paradev ${latest_version}"
           git push origin HEAD:main
+
+      - name: Bump OpenMono when a new release is available
+        env:
+          RELEASES_API_URL: https://api.github.com/repos/anomalyco/openmono/releases/latest
+          RELEASES_URL: https://github.com/anomalyco/openmono/releases/download
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' Casks/openmono.rb | head -1)"
+          if [[ ! "$current_version" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "Could not read a version from Casks/openmono.rb" >&2
+            exit 1
+          fi
+
+          workdir="$(mktemp -d)"
+          trap 'rm -rf "$workdir"' EXIT
+          curl --fail --location --retry 3 --silent --show-error \
+            "$RELEASES_API_URL" --output "$workdir/release.json"
+
+          latest_version="$(python3 - "$workdir/release.json" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          tag = json.loads(Path(sys.argv[1]).read_text())["tag_name"]
+          version = tag.removeprefix("v")
+          if not re.fullmatch(r"\d+(?:\.\d+)+", version):
+              raise SystemExit(f"Unexpected OpenMono version: {tag}")
+          print(version)
+          PY
+          )"
+
+          if python3 - "$current_version" "$latest_version" <<'PY'
+          import re
+          import sys
+
+          current, latest = sys.argv[1:]
+          if not all(re.fullmatch(r"\d+(?:\.\d+)+", v) for v in (current, latest)):
+              raise SystemExit("Expected stable OpenMono versions")
+          raise SystemExit(0 if tuple(map(int, latest.split("."))) > tuple(map(int, current.split("."))) else 1)
+          PY
+          then
+            echo "Updating OpenMono from $current_version to $latest_version"
+          else
+            echo "OpenMono is already current at $current_version"
+            exit 0
+          fi
+
+          curl --fail --location --retry 3 --silent --show-error \
+            "${RELEASES_URL}/v${latest_version}/OpenMono-${latest_version}.zip" \
+            --output "$workdir/OpenMono.zip"
+          sha256="$(shasum -a 256 "$workdir/OpenMono.zip" | awk '{print $1}')"
+
+          python3 - "$latest_version" "$sha256" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          version, sha256 = sys.argv[1:]
+          path = Path("Casks/openmono.rb")
+          contents = path.read_text()
+          for pattern, value in (
+              (r'(?m)^(  version ")[^"]+("$)', version),
+              (r'(?m)^(  sha256 ")[^"]+("$)', sha256),
+          ):
+              contents, count = re.subn(pattern, rf'\g<1>{value}\g<2>', contents)
+              if count != 1:
+                  raise SystemExit("Expected exactly one matching version or checksum stanza")
+          path.write_text(contents)
+          PY
+
+          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix Casks/openmono.rb
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/openmono.rb
+          git commit -m "openmono ${latest_version}"
+          git push origin HEAD:main
+
+      - name: Bump OpenMono Nerd when a new release is available
+        env:
+          RELEASES_API_URL: https://api.github.com/repos/anomalyco/openmono/releases/latest
+          RELEASES_URL: https://github.com/anomalyco/openmono/releases/download
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' Casks/openmono-nerd.rb | head -1)"
+          if [[ ! "$current_version" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "Could not read a version from Casks/openmono-nerd.rb" >&2
+            exit 1
+          fi
+
+          workdir="$(mktemp -d)"
+          trap 'rm -rf "$workdir"' EXIT
+          curl --fail --location --retry 3 --silent --show-error \
+            "$RELEASES_API_URL" --output "$workdir/release.json"
+
+          latest_version="$(python3 - "$workdir/release.json" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          tag = json.loads(Path(sys.argv[1]).read_text())["tag_name"]
+          version = tag.removeprefix("v")
+          if not re.fullmatch(r"\d+(?:\.\d+)+", version):
+              raise SystemExit(f"Unexpected OpenMono Nerd version: {tag}")
+          print(version)
+          PY
+          )"
+
+          if python3 - "$current_version" "$latest_version" <<'PY'
+          import re
+          import sys
+
+          current, latest = sys.argv[1:]
+          if not all(re.fullmatch(r"\d+(?:\.\d+)+", v) for v in (current, latest)):
+              raise SystemExit("Expected stable OpenMono Nerd versions")
+          raise SystemExit(0 if tuple(map(int, latest.split("."))) > tuple(map(int, current.split("."))) else 1)
+          PY
+          then
+            echo "Updating OpenMono Nerd from $current_version to $latest_version"
+          else
+            echo "OpenMono Nerd is already current at $current_version"
+            exit 0
+          fi
+
+          curl --fail --location --retry 3 --silent --show-error \
+            "${RELEASES_URL}/v${latest_version}/OpenMonoNerd-${latest_version}.zip" \
+            --output "$workdir/OpenMonoNerd.zip"
+          sha256="$(shasum -a 256 "$workdir/OpenMonoNerd.zip" | awk '{print $1}')"
+
+          python3 - "$latest_version" "$sha256" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          version, sha256 = sys.argv[1:]
+          path = Path("Casks/openmono-nerd.rb")
+          contents = path.read_text()
+          for pattern, value in (
+              (r'(?m)^(  version ")[^"]+("$)', version),
+              (r'(?m)^(  sha256 ")[^"]+("$)', sha256),
+          ):
+              contents, count = re.subn(pattern, rf'\g<1>{value}\g<2>', contents)
+              if count != 1:
+                  raise SystemExit("Expected exactly one matching version or checksum stanza")
+          path.write_text(contents)
+          PY
+
+          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix Casks/openmono-nerd.rb
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/openmono-nerd.rb
+          git commit -m "openmono-nerd ${latest_version}"
+          git push origin HEAD:main
+
+      - name: Bump OpenMono Kinky when a new release is available
+        env:
+          RELEASES_API_URL: https://api.github.com/repos/anomalyco/openmono/releases/latest
+          RELEASES_URL: https://github.com/anomalyco/openmono/releases/download
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' Casks/openmono-kinky.rb | head -1)"
+          if [[ ! "$current_version" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "Could not read a version from Casks/openmono-kinky.rb" >&2
+            exit 1
+          fi
+
+          workdir="$(mktemp -d)"
+          trap 'rm -rf "$workdir"' EXIT
+          curl --fail --location --retry 3 --silent --show-error \
+            "$RELEASES_API_URL" --output "$workdir/release.json"
+
+          latest_version="$(python3 - "$workdir/release.json" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          tag = json.loads(Path(sys.argv[1]).read_text())["tag_name"]
+          version = tag.removeprefix("v")
+          if not re.fullmatch(r"\d+(?:\.\d+)+", version):
+              raise SystemExit(f"Unexpected OpenMono Kinky version: {tag}")
+          print(version)
+          PY
+          )"
+
+          if python3 - "$current_version" "$latest_version" <<'PY'
+          import re
+          import sys
+
+          current, latest = sys.argv[1:]
+          if not all(re.fullmatch(r"\d+(?:\.\d+)+", v) for v in (current, latest)):
+              raise SystemExit("Expected stable OpenMono Kinky versions")
+          raise SystemExit(0 if tuple(map(int, latest.split("."))) > tuple(map(int, current.split("."))) else 1)
+          PY
+          then
+            echo "Updating OpenMono Kinky from $current_version to $latest_version"
+          else
+            echo "OpenMono Kinky is already current at $current_version"
+            exit 0
+          fi
+
+          curl --fail --location --retry 3 --silent --show-error \
+            "${RELEASES_URL}/v${latest_version}/OpenMonoKinky-${latest_version}.zip" \
+            --output "$workdir/OpenMonoKinky.zip"
+          sha256="$(shasum -a 256 "$workdir/OpenMonoKinky.zip" | awk '{print $1}')"
+
+          python3 - "$latest_version" "$sha256" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          version, sha256 = sys.argv[1:]
+          path = Path("Casks/openmono-kinky.rb")
+          contents = path.read_text()
+          for pattern, value in (
+              (r'(?m)^(  version ")[^"]+("$)', version),
+              (r'(?m)^(  sha256 ")[^"]+("$)', sha256),
+          ):
+              contents, count = re.subn(pattern, rf'\g<1>{value}\g<2>', contents)
+              if count != 1:
+                  raise SystemExit("Expected exactly one matching version or checksum stanza")
+          path.write_text(contents)
+          PY
+
+          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix Casks/openmono-kinky.rb
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/openmono-kinky.rb
+          git commit -m "openmono-kinky ${latest_version}"
+          git push origin HEAD:main

@@ -48,12 +48,39 @@ brew install --cask alexkuang0/tap/paradev
 
 The app bundle is still named `Superset.app`; macOS displays it as Paradev.
 
+### openmono
+
+[OpenMono](https://openmono.com/) is Anomaly's monospace font family for code and terminals (Anomaly also makes OpenCode). 90 styles: 9 weights × 5 widths, upright and italic, with code ligatures. SIL OFL 1.1.
+
+```bash
+brew install --cask alexkuang0/tap/openmono
+```
+
+### openmono-nerd
+
+OpenMono with Nerd Fonts icons, for terminals. Every character is one cell wide, so columns stay lined up, and it adds the symbols OpenCode's terminal interface draws. 4 styles: Regular, Bold, Italic, Bold Italic. Family name `OpenMono Nerd`.
+
+```bash
+brew install --cask alexkuang0/tap/openmono-nerd
+```
+
+### openmono-kinky
+
+OpenMono with eleven alternate letter shapes as the defaults: slashed zero, single-storey a, double-storey g, cursive k and so on. 90 styles, and a separate family name (`OpenMono Kinky`), so it installs next to OpenMono.
+
+```bash
+brew install --cask alexkuang0/tap/openmono-kinky
+```
+
+Use `OpenMono` in editors and `OpenMono Nerd` in terminals. Code ligatures are on by default; turn them off with `font-feature = -calt` (Ghostty), `disable_ligatures always` (kitty) or `"editor.fontLigatures": false` (VS Code).
+
 ## Update / uninstall
 
-The apps self-update. `brew upgrade` is a no-op unless you pass `--greedy`.
+The apps self-update. `brew upgrade` is a no-op unless you pass `--greedy`. The OpenMono casks are version- and checksum-pinned, so a plain upgrade picks up new releases.
 
 ```bash
 brew upgrade --cask --greedy ego-lite waku yab paradev
-brew uninstall --cask ego-lite waku yab paradev
+brew upgrade --cask openmono openmono-nerd openmono-kinky
+brew uninstall --cask ego-lite waku yab paradev openmono openmono-nerd openmono-kinky
 brew uninstall --cask --zap ego-lite waku yab paradev
 ```
