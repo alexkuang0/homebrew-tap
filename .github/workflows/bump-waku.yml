@@ -331,6 +331,7 @@ jobs:
 
       - name: Bump OpenMono when a new release is available
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASES_API_URL: https://api.github.com/repos/anomalyco/openmono/releases/latest
           RELEASES_URL: https://github.com/anomalyco/openmono/releases/download
         shell: bash
@@ -346,6 +347,7 @@ jobs:
           workdir="$(mktemp -d)"
           trap 'rm -rf "$workdir"' EXIT
           curl --fail --location --retry 3 --silent --show-error \
+            -H "Authorization: Bearer $GH_TOKEN" \
             "$RELEASES_API_URL" --output "$workdir/release.json"
 
           latest_version="$(python3 - "$workdir/release.json" <<'PY'
@@ -411,6 +413,7 @@ jobs:
 
       - name: Bump OpenMono Nerd when a new release is available
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASES_API_URL: https://api.github.com/repos/anomalyco/openmono/releases/latest
           RELEASES_URL: https://github.com/anomalyco/openmono/releases/download
         shell: bash
@@ -426,6 +429,7 @@ jobs:
           workdir="$(mktemp -d)"
           trap 'rm -rf "$workdir"' EXIT
           curl --fail --location --retry 3 --silent --show-error \
+            -H "Authorization: Bearer $GH_TOKEN" \
             "$RELEASES_API_URL" --output "$workdir/release.json"
 
           latest_version="$(python3 - "$workdir/release.json" <<'PY'
@@ -491,6 +495,7 @@ jobs:
 
       - name: Bump OpenMono Kinky when a new release is available
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASES_API_URL: https://api.github.com/repos/anomalyco/openmono/releases/latest
           RELEASES_URL: https://github.com/anomalyco/openmono/releases/download
         shell: bash
@@ -506,6 +511,7 @@ jobs:
           workdir="$(mktemp -d)"
           trap 'rm -rf "$workdir"' EXIT
           curl --fail --location --retry 3 --silent --show-error \
+            -H "Authorization: Bearer $GH_TOKEN" \
             "$RELEASES_API_URL" --output "$workdir/release.json"
 
           latest_version="$(python3 - "$workdir/release.json" <<'PY'
