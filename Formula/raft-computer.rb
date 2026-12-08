@@ -14,6 +14,8 @@ class RaftComputer < Formula
   end
 
   on_macos do
+    depends_on macos: :ventura
+
     on_arm do
       url "https://hands.build/dl/raft-computer-cli/releases/d675cecf-9ed8-44a8-85bc-d3f13b5e7926/darwin-arm64.gz"
       sha256 "49ae4fbc8ace43408c09a97729ae16089c5c360e7a6534105bc85fe04c38f703"
@@ -49,6 +51,9 @@ class RaftComputer < Formula
 
   def caveats
     <<~EOS
+      Connect this machine to a Raft server (opens a browser to approve it):
+        raft-computer setup /<server>
+
       Update with `brew upgrade raft-computer`, then run `raft-computer restart`
       if the service is running. `raft-computer upgrade` does not work for
       Homebrew installs: it refuses and changes nothing.
