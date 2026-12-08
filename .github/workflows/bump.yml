@@ -1,0 +1,46 @@
+name: Bump tap packages
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-tap-packages
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: macos-26
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump waku
+        run: python3 .github/scripts/bump/waku.py
+
+      - name: Bump ego-lite
+        run: python3 .github/scripts/bump/ego-lite.py
+
+      - name: Bump yab
+        run: python3 .github/scripts/bump/yab.py
+
+      - name: Bump paradev
+        run: python3 .github/scripts/bump/paradev.py
+
+      - name: Bump OpenMono fonts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/bump/openmono.py
+
+      - name: Bump raft-computer
+        run: python3 .github/scripts/bump/raft-computer.py

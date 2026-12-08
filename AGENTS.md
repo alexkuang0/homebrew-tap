@@ -33,7 +33,10 @@ repo-age, and PR-hygiene checks do not apply.
 
 ## Auto-bump (mandatory)
 
-Every cask gets a job in `.github/workflows/bump-waku.yml`:
+Every cask and formula gets a script in `.github/scripts/bump/<token>.py` and a
+step that runs it in `.github/workflows/bump.yml`. Scripts share
+`.github/scripts/bump/common.py` (version parsing, stanza replacement, style,
+commit and push).
 
 - `:no_check` casks → bump the `version` stanza only.
 - Versioned-URL casks → bump `version` **and** recompute `sha256` from the
@@ -41,7 +44,9 @@ Every cask gets a job in `.github/workflows/bump-waku.yml`:
 
 Parse the vendor feed with a provider-specific parser, compare versions
 numerically (never downgrade), and touch only the intended version/sha stanzas.
-Steps run sequentially and commit/push straight to `main`.
+Steps run sequentially and commit/push straight to `main`. Test a script locally
+with `python3 .github/scripts/bump/<token>.py --dry-run` (rewrites the file, no
+style/commit/push).
 
 ## Local testing
 
