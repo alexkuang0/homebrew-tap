@@ -1,6 +1,6 @@
 # Homebrew Tap
 
-Third-party Homebrew tap. Casks live in `Casks/`.
+Third-party Homebrew tap. Casks live in `Casks/`, formulae in `Formula/`.
 
 ## Install
 
@@ -73,6 +73,19 @@ brew install --cask alexkuang0/tap/font-openmono-kinky
 ```
 
 Use `OpenMono` in editors and `OpenMono Nerd` in terminals. Code ligatures are on by default; turn them off with `font-feature = -calt` (Ghostty), `disable_ligatures always` (kitty) or `"editor.fontLigatures": false` (VS Code).
+
+## Formulae
+
+### raft-computer
+
+[Raft Computer](https://raft.build/) is the CLI that connects a machine to a Raft server so its agents can run there. macOS and Linux (arm64 and x64).
+
+```bash
+brew install alexkuang0/tap/raft-computer
+raft-computer setup /my-server
+```
+
+Update it with `brew upgrade raft-computer` (then `raft-computer restart` if the service is running). The built-in `raft-computer upgrade` doesn't work for Homebrew installs: it refuses and changes nothing. `brew uninstall` leaves `~/.raft` in place.
 
 ## Update / uninstall
 

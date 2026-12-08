@@ -574,3 +574,108 @@ jobs:
           git add Casks/font-openmono-kinky.rb
           git commit -m "font-openmono-kinky ${latest_version}"
           git push origin HEAD:main
+
+      - name: Bump raft-computer formula when a new release is available
+        env:
+          UPDATE_URL: https://hands.build/public/v2/apps/raft-computer-cli/updates/check
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          formula=Formula/raft-computer.rb
+          current_version="$(sed -nE 's/^  version "([^"]+)"$/\1/p' "$formula" | head -1)"
+          if [[ ! "$current_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Could not read a stable version from $formula" >&2
+            exit 1
+          fi
+
+          workdir="$(mktemp -d)"
+          trap 'rm -rf "$workdir"' EXIT
+          for target in darwin-arm64 darwin-x64 linux-arm64 linux-x64; do
+            curl --fail --location --retry 3 --silent --show-error \
+              "${UPDATE_URL}?product_type=cli-binary&current_version=0.0.0&current_version_code=0&platform=${target%-*}&arch=${target#*-}&channel=main" \
+              --output "$workdir/$target.json"
+          done
+
+          read -r latest_version release_id < <(python3 - "$workdir" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          releases = {
+              (d["release"]["version"], d["release"]["id"])
+              for d in (json.loads(p.read_text()) for p in Path(sys.argv[1]).glob("*.json"))
+          }
+          if len(releases) != 1:
+              raise SystemExit(f"Targets disagree on the release: {releases}")
+          version, release_id = releases.pop()
+          if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+              raise SystemExit(f"Unexpected raft-computer version: {version}")
+          if not re.fullmatch(r"[0-9a-f-]{36}", release_id):
+              raise SystemExit(f"Unexpected raft-computer release id: {release_id}")
+          print(version, release_id)
+          PY
+          )
+
+          if python3 - "$current_version" "$latest_version" <<'PY'
+          import sys
+
+          current, latest = (tuple(map(int, v.split("."))) for v in sys.argv[1:])
+          raise SystemExit(0 if latest > current else 1)
+          PY
+          then
+            echo "Updating raft-computer from $current_version to $latest_version"
+          else
+            echo "raft-computer is already current at $current_version"
+            exit 0
+          fi
+
+          for target in darwin-arm64 darwin-x64 linux-arm64 linux-x64; do
+            curl --fail --location --retry 3 --silent --show-error \
+              "https://hands.build/dl/raft-computer-cli/releases/${release_id}/${target}.gz" \
+              --output "$workdir/$target.gz"
+          done
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://hands.build/dl/raft-computer-cli/releases/${release_id}/darwin-arm64?kind=photon-wasm" \
+            --output "$workdir/photon_rs_bg.wasm"
+
+          python3 - "$workdir" "$latest_version" "$release_id" <<'PY'
+          import hashlib
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          workdir, version, release_id = Path(sys.argv[1]), *sys.argv[2:]
+          sha = lambda name: hashlib.sha256((workdir / name).read_bytes()).hexdigest()
+          path = Path("Formula/raft-computer.rb")
+          contents = path.read_text()
+          prefix = r'(url "https://hands\.build/dl/raft-computer-cli/releases/)[0-9a-f-]+'
+
+          def sub(pattern, replacement):
+              global contents
+              contents, count = re.subn(pattern, replacement, contents)
+              if count != 1:
+                  raise SystemExit(f"Expected exactly one match for {pattern}")
+
+          sub(r'(?m)^(  version ")[^"]+("$)', rf'\g<1>{version}\g<2>')
+          for target in ("darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64"):
+              feed = json.loads((workdir / f"{target}.json").read_text())["artifact"]["gzip"]["sha256"]
+              actual = sha(f"{target}.gz")
+              if actual != feed:
+                  raise SystemExit(f"{target}.gz does not match its published checksum")
+              sub(prefix + rf'(/{target}\.gz"\n\s+sha256 ")[0-9a-f]{{64}}"',
+                  rf'\g<1>{release_id}\g<2>{actual}"')
+          sub(prefix + r'(/darwin-arm64\?kind=photon-wasm"\n\s+sha256 ")[0-9a-f]{64}"',
+              rf'\g<1>{release_id}\g<2>{sha("photon_rs_bg.wasm")}"')
+          path.write_text(contents)
+          PY
+
+          HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix "$formula"
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$formula"
+          git commit -m "raft-computer ${latest_version}"
+          git push origin HEAD:main

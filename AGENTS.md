@@ -1,6 +1,6 @@
 # Homebrew Tap (alexkuang0/tap) — Agent Guidelines
 
-Personal third-party tap. Casks live in `Casks/` and commit directly to `main`
+Personal third-party tap. Casks live in `Casks/` (CLI formulae in `Formula/`) and commit directly to `main`
 via the bump workflow — there is no `homebrew-cask` submission, so notability,
 repo-age, and PR-hygiene checks do not apply.
 
