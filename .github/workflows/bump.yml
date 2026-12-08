@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [bump-raft-computer]
 
 permissions:
   contents: write
@@ -19,6 +21,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Configure git
         run: |
@@ -26,18 +30,23 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Bump waku
+        if: github.event_name != 'repository_dispatch'
         run: python3 .github/scripts/bump/waku.py
 
       - name: Bump ego-lite
+        if: github.event_name != 'repository_dispatch'
         run: python3 .github/scripts/bump/ego-lite.py
 
       - name: Bump yab
+        if: github.event_name != 'repository_dispatch'
         run: python3 .github/scripts/bump/yab.py
 
       - name: Bump paradev
+        if: github.event_name != 'repository_dispatch'
         run: python3 .github/scripts/bump/paradev.py
 
       - name: Bump OpenMono fonts
+        if: github.event_name != 'repository_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/bump/openmono.py

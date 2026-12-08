@@ -85,7 +85,7 @@ brew install alexkuang0/tap/raft-computer
 raft-computer setup /my-server
 ```
 
-Update it with `brew upgrade raft-computer` (then `raft-computer restart` if the service is running). The built-in `raft-computer upgrade` doesn't work for Homebrew installs: it refuses and changes nothing. `brew uninstall` leaves `~/.raft` in place.
+Update it with `brew upgrade raft-computer` (then `raft-computer restart` if the service is running). Running `raft-computer upgrade` prints these instructions instead of self-updating. `brew uninstall` leaves `~/.raft` in place.
 
 ## Update / uninstall
 
