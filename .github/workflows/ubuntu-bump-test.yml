@@ -1,0 +1,56 @@
+name: Validate Linux bump setup
+
+on:
+  push:
+    branches: [move-bump-to-ubuntu]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Homebrew
+        run: |
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          echo "/home/linuxbrew/.linuxbrew/sbin" >> "$GITHUB_PATH"
+
+      - name: Check Homebrew
+        run: |
+          command -v brew
+          brew --version
+          brew config
+
+      - name: Style casks and formulae on Linux
+        run: |
+          files=$(git ls-files 'Casks/*.rb' 'Formula/*.rb')
+          echo "$files"
+          for file in $files; do
+            echo "::group::brew style --fix $file"
+            HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix "$file"
+            echo "::endgroup::"
+          done
+          echo "Diff after brew style --fix:"
+          git status --porcelain
+          git diff --check
+          git diff
+          git checkout -- Casks Formula
+
+      - name: Dry-run bump scripts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for script in .github/scripts/bump/waku.py .github/scripts/bump/ego-lite.py .github/scripts/bump/yab.py .github/scripts/bump/paradev.py .github/scripts/bump/openmono.py .github/scripts/bump/raft-computer.py; do
+            echo "::group::$script --dry-run"
+            python3 "$script" --dry-run
+            echo "::endgroup::"
+          done
+          echo "Diff produced by dry-run:"
+          git status --porcelain
+          git diff --stat
+          git checkout -- Casks Formula
