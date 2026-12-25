@@ -48,6 +48,16 @@ brew install --cask alexkuang0/tap/paradev
 
 The app bundle is still named `Superset.app`; macOS displays it as Paradev.
 
+### tailremote
+
+[TailRemote](https://tailremote.com/) is an open-source peer-to-peer WebRTC remote desktop host for streaming a Mac to any browser over Tailscale or LAN. macOS Ventura or newer (Apple Silicon only).
+
+```bash
+brew install --cask alexkuang0/tap/tailremote
+```
+
+The cask also links the `tailremote` CLI onto your PATH from inside the app bundle.
+
 ### font-openmono
 
 [OpenMono](https://openmono.com/) is Anomaly's monospace font family for code and terminals (Anomaly also makes OpenCode). 90 styles: 9 weights × 5 widths, upright and italic, with code ligatures. SIL OFL 1.1.
@@ -92,8 +102,8 @@ Update it with `brew upgrade raft-computer` (then `raft-computer restart` if the
 The apps self-update. `brew upgrade` is a no-op unless you pass `--greedy`. The OpenMono casks are version- and checksum-pinned, so a plain upgrade picks up new releases.
 
 ```bash
-brew upgrade --cask --greedy ego-lite waku yab paradev
+brew upgrade --cask --greedy ego-lite waku yab paradev tailremote
 brew upgrade --cask font-openmono font-openmono-nerd font-openmono-kinky
-brew uninstall --cask ego-lite waku yab paradev font-openmono font-openmono-nerd font-openmono-kinky
-brew uninstall --cask --zap ego-lite waku yab paradev
+brew uninstall --cask ego-lite waku yab paradev tailremote font-openmono font-openmono-nerd font-openmono-kinky
+brew uninstall --cask --zap ego-lite waku yab paradev tailremote
 ```

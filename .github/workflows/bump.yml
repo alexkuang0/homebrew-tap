@@ -45,6 +45,10 @@ jobs:
         if: github.event_name != 'repository_dispatch'
         run: python3 .github/scripts/bump/paradev.py
 
+      - name: Bump tailremote
+        if: github.event_name != 'repository_dispatch'
+        run: python3 .github/scripts/bump/tailremote.py
+
       - name: Bump OpenMono fonts
         if: github.event_name != 'repository_dispatch'
         env:
