@@ -1,6 +1,6 @@
 cask "tailremote" do
-  version "2.4.0"
-  sha256 "cdb451530676cd4165689255e458a2f9115ac8e3b100227eefc77e3224fec451"
+  version "2.5.0"
+  sha256 "e780b849468e54363d3a807a5ef2b40660500294c6c65d3647f81fbfb2846d69"
 
   url "https://github.com/LewisOrton/tailremote/releases/download/v#{version}/TailRemote-#{version}-arm64.dmg"
   name "TailRemote"
