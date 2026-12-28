@@ -1,9 +1,9 @@
 cask "paradev" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.0.25"
-  sha256 arm:   "c3b87b621cf6db70b133ec1eecdeaace030eac0caa669058193b203e858e6c5f",
-         intel: "b9f42df8a3783dd68eadb5d4b2fcd80b72ddde2cbe5529361f973b198cb1f11f"
+  version "2.1.0"
+  sha256 arm:   "d8008103f77bec7a697b76ae5612b540085fc60e21b130054a3383c6cd9765a0",
+         intel: "55fd70d8b31cf8c12c54e1b6987345d1f512adcf0f09d4995631e42d9fd9f639"
 
   url "https://github.com/ParadevAI/Paradev/releases/download/desktop-v#{version}/Paradev-#{version}-#{arch}.dmg",
       verified: "github.com/ParadevAI/Paradev/"
