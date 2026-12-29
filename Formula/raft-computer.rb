@@ -1,7 +1,7 @@
 class RaftComputer < Formula
   desc "Connect this machine to Raft so agents can run here"
   homepage "https://raft.build/"
-  version "1.81.0"
+  version "1.84.2"
   license :cannot_represent
 
   LIVECHECK_URL = "https://hands.build/public/v2/apps/raft-computer-cli/updates/check?product_type=cli-binary&current_version=0.0.0&current_version_code=0&platform=darwin&arch=arm64&channel=main".freeze
@@ -17,28 +17,28 @@ class RaftComputer < Formula
     depends_on macos: :ventura
 
     on_arm do
-      url "https://hands.build/dl/raft-computer-cli/releases/152b3b3a-72d1-488b-83fc-c9d05fc2ee04/darwin-arm64.gz"
-      sha256 "1ad9586eb88ac39421b741a051059d73beafd33f1a1cb0e945a3a8f735df22c9"
+      url "https://hands.build/dl/raft-computer-cli/releases/725c97f6-dd1d-4c55-ad7f-406ae0e9bd95/darwin-arm64.gz"
+      sha256 "cb1c9ff0faff0aef0ad233be0d5bb4f590ccf7ee77cd93029d9b011e44b3090c"
     end
     on_intel do
-      url "https://hands.build/dl/raft-computer-cli/releases/152b3b3a-72d1-488b-83fc-c9d05fc2ee04/darwin-x64.gz"
-      sha256 "e26617c71474390c166c9e60daae0b4b57e152ffb943d78ea783c8cfb7400c3a"
+      url "https://hands.build/dl/raft-computer-cli/releases/725c97f6-dd1d-4c55-ad7f-406ae0e9bd95/darwin-x64.gz"
+      sha256 "4d680972bfc1f8d395caa57ad1bbb93dbb2c9ea008db0bf8b46390e981226190"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://hands.build/dl/raft-computer-cli/releases/152b3b3a-72d1-488b-83fc-c9d05fc2ee04/linux-arm64.gz"
-      sha256 "c08332178e2ec8b5f91aa99d97f66cb9e59bd77517e762293ecbb62b0f9916df"
+      url "https://hands.build/dl/raft-computer-cli/releases/725c97f6-dd1d-4c55-ad7f-406ae0e9bd95/linux-arm64.gz"
+      sha256 "2fea86ac18353c1bf6e31e0a3d6357c240d749e15e8ad4cba09801f691c7d610"
     end
     on_intel do
-      url "https://hands.build/dl/raft-computer-cli/releases/152b3b3a-72d1-488b-83fc-c9d05fc2ee04/linux-x64.gz"
-      sha256 "4aa9296a544b19e98b54573fc9849fc32da1c6aa65a8f909878e4543c9304cdd"
+      url "https://hands.build/dl/raft-computer-cli/releases/725c97f6-dd1d-4c55-ad7f-406ae0e9bd95/linux-x64.gz"
+      sha256 "b5681bb1cc234f9f76eb7b7f79e263036f75143c8f3322c6132ed1ab5f78ab8c"
     end
   end
 
   resource "photon-wasm" do
-    url "https://hands.build/dl/raft-computer-cli/releases/152b3b3a-72d1-488b-83fc-c9d05fc2ee04/darwin-arm64?kind=photon-wasm"
+    url "https://hands.build/dl/raft-computer-cli/releases/725c97f6-dd1d-4c55-ad7f-406ae0e9bd95/darwin-arm64?kind=photon-wasm"
     sha256 "10468181565c56004c867f3a4af96f89a0ef5a63a72f2b5fb12c1f1992a3615c"
   end
 
