@@ -1,0 +1,87 @@
+name: Validate Linux bump setup
+
+on:
+  push:
+    branches: [bump-workflow-every-30-minutes]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Homebrew
+        run: |
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          echo "/home/linuxbrew/.linuxbrew/sbin" >> "$GITHUB_PATH"
+
+      - name: Check Homebrew
+        run: |
+          set -euo pipefail
+          command -v brew
+          brew --version
+          brew config
+          test "$(command -v brew)" = "/home/linuxbrew/.linuxbrew/bin/brew"
+          brew --version | head -n 1 | grep -q '^Homebrew 7\.'
+
+      - name: Style all casks and formulae
+        run: |
+          set -euo pipefail
+          files=$(git ls-files 'Casks/*.rb' 'Formula/*.rb')
+          echo "$files"
+          test "$(echo "$files" | wc -l)" -eq 8
+          for file in $files; do
+            echo "::group::brew style --fix $file"
+            HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix "$file"
+            echo "::endgroup::"
+          done
+          echo "Status after brew style --fix:"
+          git status --porcelain -- Casks Formula
+          if [ -n "$(git status --porcelain -- Casks Formula)" ]; then
+            echo "::error::brew style --fix produced a diff"
+            git diff -- Casks Formula
+            exit 1
+          fi
+          git diff --check
+
+      - name: Dry-run waku.py
+        run: python3 .github/scripts/bump/waku.py --dry-run
+
+      - name: Dry-run ego-lite.py
+        run: python3 .github/scripts/bump/ego-lite.py --dry-run
+
+      - name: Dry-run yab.py
+        run: python3 .github/scripts/bump/yab.py --dry-run
+
+      - name: Dry-run paradev.py
+        run: python3 .github/scripts/bump/paradev.py --dry-run
+
+      - name: Dry-run tailremote.py
+        run: |
+          set -euo pipefail
+          output=$(python3 .github/scripts/bump/tailremote.py --dry-run 2>&1)
+          echo "$output"
+          grep -Fx 'Updating TailRemote from 2.5.1 to 2.6.0' <<< "$output"
+
+      - name: Dry-run openmono.py
+        run: python3 .github/scripts/bump/openmono.py --dry-run
+
+      - name: Dry-run raft-computer.py
+        run: python3 .github/scripts/bump/raft-computer.py --dry-run
+
+      - name: Verify dry-runs made no commits or staged changes
+        run: |
+          set -euo pipefail
+          echo "Working tree changes after dry-runs:"
+          git status --porcelain
+          git diff --stat
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git diff --cached --name-only)"
+          git log --oneline -1
