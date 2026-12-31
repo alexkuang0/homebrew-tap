@@ -2,7 +2,7 @@ name: Bump tap packages
 
 on:
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [bump-raft-computer]
