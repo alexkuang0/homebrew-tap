@@ -36,16 +36,26 @@ jobs:
           set -euo pipefail
           files=$(git ls-files 'Casks/*.rb' 'Formula/*.rb')
           echo "$files"
-          test "$(echo "$files" | wc -l)" -eq 8
+          count=$(echo "$files" | wc -l)
+          if [ "$count" -ne 9 ]; then
+            echo "::error::expected 9 files, got $count"
+            exit 1
+          fi
           for file in $files; do
             echo "::group::brew style --fix $file"
-            HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix "$file"
+            if ! HOMEBREW_NO_AUTO_UPDATE=1 brew style --fix "$file" > /tmp/style.out 2>&1; then
+              cat /tmp/style.out
+              sed 's/^/::error file='"$file"'::/' /tmp/style.out | head -n 30
+              exit 1
+            fi
+            cat /tmp/style.out
             echo "::endgroup::"
           done
           echo "Status after brew style --fix:"
           git status --porcelain -- Casks Formula
           if [ -n "$(git status --porcelain -- Casks Formula)" ]; then
-            echo "::error::brew style --fix produced a diff"
+            stat=$(git status --porcelain -- Casks Formula)
+            echo "::error::brew style --fix produced a diff: $stat"
             git diff -- Casks Formula
             exit 1
           fi
